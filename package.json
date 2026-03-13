@@ -1,0 +1,649 @@
+{
+  "name": "gopher-powered-by-ollama",
+  "displayName": "Gopher powered by Ollama",
+  "description": "Local-first VS Code coding agent with Ollama chat, inline autocomplete, research packs, and smart model routing.",
+  "version": "0.0.1",
+  "publisher": "oghenedoro",
+  "license": "MIT",
+  "icon": "media/gopher.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ollama",
+    "ai",
+    "assistant",
+    "local",
+    "coding",
+    "agent",
+    "autocomplete",
+    "inline-completions",
+    "copilot",
+    "refactor",
+    "research"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:ollamaCodingAgent.sidebar",
+    "onCommand:ollamaCodingAgent.openChat",
+    "onCommand:ollamaCodingAgent.explainSelection",
+    "onCommand:ollamaCodingAgent.refactorSelection",
+    "onCommand:ollamaCodingAgent.applyLastResponse",
+    "onCommand:ollamaCodingAgent.createFileFromLastResponse",
+    "onCommand:ollamaCodingAgent.previewLastResponse",
+    "onCommand:ollamaCodingAgent.acceptPreviewDiff",
+    "onCommand:ollamaCodingAgent.rejectPreviewDiff",
+    "onCommand:ollamaCodingAgent.newConversation",
+    "onCommand:ollamaCodingAgent.debugTerminal",
+    "onCommand:ollamaCodingAgent.selectModel",
+    "onCommand:ollamaCodingAgent.refreshModels",
+    "onCommand:ollamaCodingAgent.stopGeneration",
+    "onCommand:ollamaCodingAgent.restoreLastCheckpoint",
+    "onCommand:ollamaCodingAgent.createResearchPack",
+    "onCommand:ollamaCodingAgent.pinResearchPack",
+    "onCommand:ollamaCodingAgent.clearResearchPack",
+    "onCommand:ollamaCodingAgent.openResearchPack",
+    "onCommand:ollamaCodingAgent.triggerInlineCompletion"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "ollamaCodingAgent.openChat",
+        "title": "Gopher: Open Chat"
+      },
+      {
+        "command": "ollamaCodingAgent.explainSelection",
+        "title": "Gopher: Explain Selection"
+      },
+      {
+        "command": "ollamaCodingAgent.refactorSelection",
+        "title": "Gopher: Refactor Selection"
+      },
+      {
+        "command": "ollamaCodingAgent.applyLastResponse",
+        "title": "Gopher: Apply Last Response to Editor"
+      },
+      {
+        "command": "ollamaCodingAgent.createFileFromLastResponse",
+        "title": "Gopher: Create File From Last Response"
+      },
+      {
+        "command": "ollamaCodingAgent.previewLastResponse",
+        "title": "Gopher: Preview Last Response Diff"
+      },
+      {
+        "command": "ollamaCodingAgent.acceptPreviewDiff",
+        "title": "Gopher: Accept Preview Diff"
+      },
+      {
+        "command": "ollamaCodingAgent.rejectPreviewDiff",
+        "title": "Gopher: Reject Preview Diff"
+      },
+      {
+        "command": "ollamaCodingAgent.newConversation",
+        "title": "Gopher: New Chat"
+      },
+      {
+        "command": "ollamaCodingAgent.debugTerminal",
+        "title": "Gopher: Debug Terminal Failure"
+      },
+      {
+        "command": "ollamaCodingAgent.selectModel",
+        "title": "Gopher: Select Model"
+      },
+      {
+        "command": "ollamaCodingAgent.refreshModels",
+        "title": "Gopher: Refresh Models"
+      },
+      {
+        "command": "ollamaCodingAgent.stopGeneration",
+        "title": "Gopher: Stop Generation"
+      },
+      {
+        "command": "ollamaCodingAgent.restoreLastCheckpoint",
+        "title": "Gopher: Restore Last Checkpoint"
+      },
+      {
+        "command": "ollamaCodingAgent.createResearchPack",
+        "title": "Gopher: Create Research Pack"
+      },
+      {
+        "command": "ollamaCodingAgent.pinResearchPack",
+        "title": "Gopher: Pin Research Pack"
+      },
+      {
+        "command": "ollamaCodingAgent.clearResearchPack",
+        "title": "Gopher: Clear Pinned Research Pack"
+      },
+      {
+        "command": "ollamaCodingAgent.openResearchPack",
+        "title": "Gopher: Open Pinned Research Pack"
+      },
+      {
+        "command": "ollamaCodingAgent.triggerInlineCompletion",
+        "title": "Gopher: Trigger Inline Suggestion"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ollamaCodingAgent",
+          "title": "Gopher",
+          "icon": "media/gopher.svg"
+        }
+      ]
+    },
+    "views": {
+      "ollamaCodingAgent": [
+        {
+          "type": "webview",
+          "id": "ollamaCodingAgent.sidebar",
+          "name": "Gopher"
+        }
+      ]
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "ollamaCodingAgent.explainSelection",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "ollamaCodingAgent.refactorSelection",
+          "when": "editorHasSelection"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "ollamaCodingAgent.openChat",
+          "when": "view == ollamaCodingAgent.sidebar",
+          "group": "navigation"
+        },
+        {
+          "command": "ollamaCodingAgent.refreshModels",
+          "when": "view == ollamaCodingAgent.sidebar",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ollamaCodingAgent.selectModel",
+          "when": "view == ollamaCodingAgent.sidebar",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Gopher powered by Ollama",
+      "properties": {
+        "ollamaCodingAgent.baseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "Base URL for the Ollama HTTP API."
+        },
+        "ollamaCodingAgent.model": {
+          "type": "string",
+          "default": "qwen2.5-coder:7b",
+          "description": "Preferred fallback model for the routing engine, or the direct model in selected mode."
+        },
+        "ollamaCodingAgent.systemPrompt": {
+          "type": "string",
+          "default": "You are a local VS Code coding agent. Help with code changes, debugging, refactors, and architecture. Be concise, concrete, and explicit about assumptions.",
+          "description": "System prompt prepended to every chat request."
+        },
+        "ollamaCodingAgent.includeWorkspaceContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include a small workspace file index alongside the active editor context."
+        },
+        "ollamaCodingAgent.includeGitStatus": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include git status in the prompt context."
+        },
+        "ollamaCodingAgent.maxFileContextChars": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 1000,
+          "maximum": 50000,
+          "description": "Maximum number of characters to extract from the active editor for prompt context."
+        },
+        "ollamaCodingAgent.contextBudgetTokens": {
+          "type": "number",
+          "default": 1400,
+          "minimum": 256,
+          "maximum": 12000,
+          "description": "Approximate token budget for prompt context. Higher values increase prompt prefill cost."
+        },
+        "ollamaCodingAgent.surroundingContextLines": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 20,
+          "description": "How many lines above and below the selection to include as surrounding context."
+        },
+        "ollamaCodingAgent.compressActiveFileContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Compress active-file context into a symbol outline plus the current symbol body instead of sending a large whole-file excerpt when nothing is selected."
+        },
+        "ollamaCodingAgent.maxFileOutlineSymbols": {
+          "type": "number",
+          "default": 10,
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Maximum number of document symbols to include in the compressed active-file outline."
+        },
+        "ollamaCodingAgent.maxActiveSymbolBodyChars": {
+          "type": "number",
+          "default": 2600,
+          "minimum": 200,
+          "maximum": 12000,
+          "description": "Maximum number of characters to include for the symbol under the cursor in compressed active-file context."
+        },
+        "ollamaCodingAgent.symbolSignatureLines": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "How many lines to inspect when extracting a compact signature for each document symbol."
+        },
+        "ollamaCodingAgent.maxSymbolSignatureChars": {
+          "type": "number",
+          "default": 180,
+          "minimum": 40,
+          "maximum": 400,
+          "description": "Maximum length of each symbol signature entry in compressed active-file context."
+        },
+        "ollamaCodingAgent.includeReferenceContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include a few incoming call-sites for the symbol under the cursor or selection when VS Code can resolve references."
+        },
+        "ollamaCodingAgent.maxReferenceCallSites": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Maximum number of incoming reference call-sites to include in prompt context."
+        },
+        "ollamaCodingAgent.referenceContextLines": {
+          "type": "number",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 8,
+          "description": "How many lines of surrounding code to include around each resolved reference call-site."
+        },
+        "ollamaCodingAgent.includeImportContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the top of a resolved imported source file when the cursor or selection points to an imported symbol."
+        },
+        "ollamaCodingAgent.importContextLines": {
+          "type": "number",
+          "default": 20,
+          "minimum": 4,
+          "maximum": 80,
+          "description": "How many lines to include from the start of a resolved imported source file."
+        },
+        "ollamaCodingAgent.includeTerminalFailureContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include the most recent captured terminal failure in prompt context when one exists."
+        },
+        "ollamaCodingAgent.terminalContextMaxLines": {
+          "type": "number",
+          "default": 50,
+          "minimum": 10,
+          "maximum": 200,
+          "description": "Maximum number of terminal-output lines to include when injecting a recent failure into prompt context."
+        },
+        "ollamaCodingAgent.promptContextCacheMs": {
+          "type": "number",
+          "default": 750,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "How long to reuse the fully assembled prompt context when the editor state has not changed."
+        },
+        "ollamaCodingAgent.modelCatalogCacheMs": {
+          "type": "number",
+          "default": 60000,
+          "minimum": 0,
+          "maximum": 600000,
+          "description": "How long to reuse the discovered Ollama model catalog before refreshing /api/tags again."
+        },
+        "ollamaCodingAgent.historyTurns": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 12,
+          "description": "How many previous user and assistant turns to keep in the model request."
+        },
+        "ollamaCodingAgent.timeoutMs": {
+          "type": "number",
+          "default": 300000,
+          "minimum": 10000,
+          "maximum": 900000,
+          "description": "Maximum time to wait for an Ollama request before timing out."
+        },
+        "ollamaCodingAgent.maxRetries": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 5,
+          "description": "How many times to retry a failed Ollama request before surfacing an error."
+        },
+        "ollamaCodingAgent.routingMode": {
+          "type": "string",
+          "default": "dynamic",
+          "enum": [
+            "selected",
+            "dynamic",
+            "blend"
+          ],
+          "markdownEnumDescriptions": [
+            "Always use the selected model directly.",
+            "Route to the best generator model for the request, but do not chain reviewer/finalizer stages.",
+            "Route dynamically and add reviewer/finalizer stages when the request benefits from them."
+          ],
+          "description": "How the model engine should route and chain local models."
+        },
+        "ollamaCodingAgent.performanceMode": {
+          "type": "string",
+          "default": "maxSpeed",
+          "enum": [
+            "balanced",
+            "highSpeed",
+            "maxSpeed"
+          ],
+          "markdownEnumDescriptions": [
+            "Keep routing and context quality balanced against latency.",
+            "Bias toward the smallest viable models, tighter prompt budgets, and skip the router for very short prompts.",
+            "Aggressively optimize for latency: disable extra chain stages, shrink prompt/context limits, and cache more aggressively."
+          ],
+          "description": "How aggressively the extension should optimize for response latency."
+        },
+        "ollamaCodingAgent.fastPathPromptChars": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Skip the router in high-speed mode when the prompt is at or below this length."
+        },
+        "ollamaCodingAgent.preferSmallerModels": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer smaller local models when multiple candidates are otherwise suitable."
+        },
+        "ollamaCodingAgent.preferQuantizedModels": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer lower-bit quantized variants such as Q4_K_M or Q2_K when available."
+        },
+        "ollamaCodingAgent.enableAutoEscalation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically retry with a stronger generator when the initial response is clearly broken."
+        },
+        "ollamaCodingAgent.maxEscalations": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Maximum number of generator escalation attempts in dynamic routing modes."
+        },
+        "ollamaCodingAgent.routerModel": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override for the coordinator/router model used to classify requests."
+        },
+        "ollamaCodingAgent.generatorModel": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override for the primary generator model in dynamic modes."
+        },
+        "ollamaCodingAgent.reviewerModel": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override for the reviewer model in blend mode."
+        },
+        "ollamaCodingAgent.finalizerModel": {
+          "type": "string",
+          "default": "",
+          "description": "Optional override for the finalizer model in blend mode."
+        },
+        "ollamaCodingAgent.requestNumPredict": {
+          "type": "number",
+          "default": 768,
+          "minimum": 32,
+          "maximum": 4096,
+          "description": "Maximum number of tokens to generate for a chat response."
+        },
+        "ollamaCodingAgent.requestNumCtx": {
+          "type": "number",
+          "default": 3072,
+          "minimum": 512,
+          "maximum": 32768,
+          "description": "Context window size to request from Ollama for chat responses."
+        },
+        "ollamaCodingAgent.keepAlive": {
+          "type": "string",
+          "default": "45m",
+          "description": "Ollama keep_alive duration for chat and inline requests. Higher values keep models loaded longer between requests."
+        },
+        "ollamaCodingAgent.autoContinueResponses": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically continue a chat response when Ollama stops because it reached the generation limit."
+        },
+        "ollamaCodingAgent.maxResponseContinuations": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Maximum number of automatic continuation requests to make when a chat response hits the token limit."
+        },
+        "ollamaCodingAgent.enableModelWarmup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Warm the preferred Ollama model when the sidebar opens or when you begin typing, so cold model loads happen before you press send."
+        },
+        "ollamaCodingAgent.routerTimeoutMs": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 1000,
+          "maximum": 120000,
+          "description": "Maximum time to wait for the router/coordinator stage before falling back to heuristic routing."
+        },
+        "ollamaCodingAgent.secondaryStageTimeoutMs": {
+          "type": "number",
+          "default": 30000,
+          "minimum": 1000,
+          "maximum": 180000,
+          "description": "Maximum time to wait for reviewer or finalizer stages before the overall request times out."
+        },
+        "ollamaCodingAgent.stopSequences": {
+          "type": "array",
+          "default": [
+            "User request:",
+            "Editor context:"
+          ],
+          "description": "Stop sequences passed to Ollama to discourage the model from inventing extra conversation turns.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ollamaCodingAgent.inlineCompletions.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Ollama-powered inline code completions in the editor."
+        },
+        "ollamaCodingAgent.inlineCompletions.model": {
+          "type": "string",
+          "default": "",
+          "description": "Optional model override for inline completions. Leave empty to reuse the selected model or pick a fast coding model automatically."
+        },
+        "ollamaCodingAgent.inlineCompletions.useSelectedModel": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer the currently selected chat model for inline completions when no inline override model is set."
+        },
+        "ollamaCodingAgent.inlineCompletions.debounceMs": {
+          "type": "number",
+          "default": 140,
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "How long to wait after typing before requesting an inline completion."
+        },
+        "ollamaCodingAgent.inlineCompletions.prefixChars": {
+          "type": "number",
+          "default": 1200,
+          "minimum": 200,
+          "maximum": 12000,
+          "description": "How many characters before the cursor to include in the inline completion prompt."
+        },
+        "ollamaCodingAgent.inlineCompletions.suffixChars": {
+          "type": "number",
+          "default": 480,
+          "minimum": 0,
+          "maximum": 8000,
+          "description": "How many characters after the cursor to include as suffix context for fill-in-the-middle completions."
+        },
+        "ollamaCodingAgent.inlineCompletions.minPromptChars": {
+          "type": "number",
+          "default": 8,
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Minimum amount of nearby typed context before automatic inline completions start appearing."
+        },
+        "ollamaCodingAgent.inlineCompletions.maxPredict": {
+          "type": "number",
+          "default": 72,
+          "minimum": 8,
+          "maximum": 512,
+          "description": "Maximum amount of generated text to request for a single inline suggestion."
+        },
+        "ollamaCodingAgent.inlineCompletions.numCtx": {
+          "type": "number",
+          "default": 1024,
+          "minimum": 256,
+          "maximum": 16384,
+          "description": "Context window size to request for inline completions."
+        },
+        "ollamaCodingAgent.inlineCompletions.cacheTtlMs": {
+          "type": "number",
+          "default": 1500,
+          "minimum": 0,
+          "maximum": 30000,
+          "description": "How long to reuse the last inline suggestion for an identical cursor context before requesting a fresh one."
+        },
+        "ollamaCodingAgent.inlineCompletions.timeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Maximum time to wait for a single inline completion request."
+        },
+        "ollamaCodingAgent.includeSymbolContext": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resolve nearby symbol definitions and include them as hidden context when possible."
+        },
+        "ollamaCodingAgent.maxSymbolDefinitions": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Maximum number of resolved symbol definitions to include with the active editor context."
+        },
+        "ollamaCodingAgent.symbolContextLines": {
+          "type": "number",
+          "default": 8,
+          "minimum": 2,
+          "maximum": 30,
+          "description": "How many lines above and below a resolved definition to include in hidden symbol context."
+        },
+        "ollamaCodingAgent.workspaceIndexCacheMs": {
+          "type": "number",
+          "default": 60000,
+          "minimum": 1000,
+          "maximum": 600000,
+          "description": "How long to cache the workspace file index before refreshing it."
+        },
+        "ollamaCodingAgent.gitContextCacheMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "How long to cache git status and staged diff context."
+        },
+        "ollamaCodingAgent.research.indexMaxFiles": {
+          "type": "number",
+          "default": 120,
+          "minimum": 20,
+          "maximum": 400,
+          "description": "Maximum number of workspace files to include in the background research atlas."
+        },
+        "ollamaCodingAgent.research.indexMaxSymbolsPerFile": {
+          "type": "number",
+          "default": 12,
+          "minimum": 4,
+          "maximum": 24,
+          "description": "Maximum number of top symbols to keep per file in the research atlas."
+        },
+        "ollamaCodingAgent.research.packMaxFiles": {
+          "type": "number",
+          "default": 8,
+          "minimum": 3,
+          "maximum": 16,
+          "description": "Maximum number of files to include in a generated research pack."
+        },
+        "ollamaCodingAgent.research.packContextTokens": {
+          "type": "number",
+          "default": 420,
+          "minimum": 120,
+          "maximum": 1600,
+          "description": "Approximate token budget reserved for the compact hidden context injected from a pinned research pack."
+        },
+        "ollamaCodingAgent.privateFileGlobs": {
+          "type": "array",
+          "description": "Globs for files that should never have their contents sent to Ollama.",
+          "default": [
+            "**/.env",
+            "**/.env.*",
+            "**/.npmrc",
+            "**/.pypirc",
+            "**/*.pem",
+            "**/*.key",
+            "**/*.crt",
+            "**/*.cer",
+            "**/*.p12",
+            "**/*.pfx",
+            "**/*.kdbx",
+            "**/id_rsa",
+            "**/id_ed25519",
+            "**/secrets.*"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "generate:icon": "node scripts/generate-gopher-icon.js",
+    "check": "node --check src/checkpoint.js && node --check src/contextIndex.js && node --check src/extension.js && node --check src/context.js && node --check src/gopherInlineCompletion.js && node --check src/modelEngine.js && node --check src/gopherClient.js && node --check src/researchManager.js && node --check src/shared.js && node --check src/terminalMonitor.js && node --check src/webview.js",
+    "test": "node --test tests",
+    "ci": "npm run check && npm test",
+    "package:vsix": "npx --yes @vscode/vsce package"
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "marked": "^17.0.4"
+  }
+}
